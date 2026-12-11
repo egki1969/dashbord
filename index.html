@@ -3,13 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Занятость аудиторий · ЕГКИ</title>
+    <title>Занятость аудиторий · ЕГКИ (7 дней)</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
             background: #0a0f1a;
@@ -22,13 +18,48 @@
         h1 {
             text-align: center;
             padding: 16px 0 12px;
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: 600;
             color: #efed9b;
             background: #0f1720;
             margin: 0;
             border-bottom: 1px solid #2c3e4e;
         }
+        /* ---- Табы дней ---- */
+        .day-tabs {
+            flex-shrink: 0;
+            display: flex;
+            gap: 6px;
+            padding: 10px 16px;
+            background: #0f1720;
+            border-bottom: 1px solid #2c3e4e;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+        .day-tab {
+            flex-shrink: 0;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #1e2a3a;
+            color: #cbd5e1;
+            border: 1px solid #2c3e4e;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .day-tab:hover { background: #2c3e4e; }
+        .day-tab.active {
+            background: #efed9b;
+            color: #0a0f1a;
+            border-color: #efed9b;
+        }
+        .day-tab.today:not(.active) {
+            box-shadow: inset 0 0 0 1px #efed9b;
+        }
+        /* ---- Таблица ---- */
         .table-container {
             flex: 1;
             margin: 16px;
@@ -39,11 +70,7 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.5);
             border: 1px solid #2c3e4e;
         }
-        table {
-            border-collapse: collapse;
-            font-size: 0.8rem;
-            min-width: 100%;
-        }
+        table { border-collapse: collapse; font-size: 0.8rem; min-width: 100%; }
         th, td {
             border: 1px solid #2c3e4e;
             padding: 8px 6px;
@@ -51,96 +78,58 @@
             vertical-align: middle;
         }
         th {
-            background: #1e2a3a;
-            color: #ffffff;
-            font-weight: 600;
-            position: sticky;
-            top: 0;
-            z-index: 10;
+            background: #1e2a3a; color: #ffffff; font-weight: 600;
+            position: sticky; top: 0; z-index: 10;
         }
-        th:first-child {
-            position: sticky;
-            left: 0;
-            background: #1e2a3a;
-            z-index: 20;
-        }
+        th:first-child { position: sticky; left: 0; background: #1e2a3a; z-index: 20; }
         td:first-child {
-            position: sticky;
-            left: 0;
-            background: #0f1720;
-            font-weight: 600;
-            z-index: 10;
-            text-align: center;
-            padding-left: 12px;
-            color: #ffffff;
+            position: sticky; left: 0;
+            background: #0f1720; font-weight: 600; z-index: 10;
+            text-align: center; padding-left: 12px; color: #ffffff;
         }
-        .free {
-            background-color: #1b5e20;
-            color: #e8f5e9;
-        }
-        .schedule {
-            background-color: #b71c1c;
-            color: #ffebee;
-        }
-        .booking {
-            background-color: #e6ad00;
-            color: #fff3e0;
-        }
-        .tooltip {
-            cursor: help;
-            position: relative;
-        }
+        .free     { background-color: #1b5e20; color: #e8f5e9; }
+        .schedule { background-color: #b71c1c; color: #ffebee; }
+        .booking  { background-color: #e6ad00; color: #fff3e0; }
+        .tooltip { cursor: help; position: relative; }
         .tooltip:hover::after {
             content: attr(data-tip);
             position: absolute;
-            background: #2d3748;
-            color: #f1f5f9;
-            padding: 4px 8px;
-            border-radius: 8px;
-            font-size: 0.7rem;
-            white-space: nowrap;
-            z-index: 20;
-            left: 50%;
-            transform: translateX(-50%);
-            bottom: 120%;
-            pointer-events: none;
+            background: #2d3748; color: #f1f5f9;
+            padding: 4px 8px; border-radius: 8px;
+            font-size: 0.7rem; white-space: nowrap;
+            z-index: 30; left: 50%; transform: translateX(-50%);
+            bottom: 120%; pointer-events: none;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
         }
         .footer {
-            text-align: center;
-            padding: 10px;
-            font-size: 0.7rem;
-            background: #0f1720;
-            border-top: 1px solid #2c3e4e;
-            color: #94a3b8;
+            text-align: center; padding: 10px; font-size: 0.7rem;
+            background: #0f1720; border-top: 1px solid #2c3e4e; color: #94a3b8;
         }
-        .legend {
-            display: inline-flex;
-            align-items: center;
-            gap: 16px;
-            margin: 0 12px;
-        }
+        .legend { display: inline-flex; align-items: center; gap: 16px; margin: 0 12px; }
         .legend span.color-box {
-            display: inline-block;
-            width: 20px;
-            height: 14px;
-            border-radius: 4px;
-            margin-right: 6px;
+            display: inline-block; width: 20px; height: 14px;
+            border-radius: 4px; margin-right: 6px;
         }
         @media (max-width: 900px) {
+            h1 { font-size: 1.15rem; }
             th, td { padding: 5px 3px; font-size: 0.65rem; }
             .footer { font-size: 0.6rem; }
+            .day-tab { padding: 6px 12px; font-size: 0.75rem; }
         }
     </style>
 </head>
 <body>
-<h1>Занятость аудиторий ЕГКИ им.Т.Н.Хренникова сегодня </h1>
+<h1>Занятость аудиторий ЕГКИ им. Т.Н. Хренникова — 7 дней</h1>
+
+<div class="day-tabs" id="day-tabs"></div>
+
 <div class="table-container">
     <table id="matrix-table">
         <thead id="table-header"></thead>
         <tbody id="table-body"></tbody>
     </table>
 </div>
+
 <div class="footer">
     <div class="legend"><span class="color-box" style="background:#1b5e20;"></span> свободно</div>
     <div class="legend"><span class="color-box" style="background:#b71c1c;"></span> занято (расписание)</div>
@@ -151,28 +140,57 @@
 <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbz9KdIjEstPWqYmkp-YTv8fsGby5dkaRAWFHRpRaHryIoVJWvsvN17mqbvDrwcfNY71/exec";
 
+    let currentData = null;
+    let currentDayIndex = 0;
+
     async function loadData() {
         try {
             const response = await fetch(API_URL + '?t=' + Date.now());
             const data = await response.json();
             if (data.error) throw new Error(data.error);
-            if (!data.slotRows || !data.auditoriumIds) throw new Error("Неверный формат данных");
-            renderTable(data);
+            if (!data.days || !data.auditoriumIds) throw new Error("Неверный формат данных");
+
+            currentData = data;
+            if (currentDayIndex >= data.days.length) currentDayIndex = 0;
+
+            renderTabs(data.days);
+            renderDay(currentData, currentDayIndex);
         } catch (error) {
             console.error(error);
-            document.getElementById('table-body').innerHTML = `<tr><td colspan="100" style="background:#b71c1c; color:white; text-align:center; padding:16px;">❌ Ошибка: ${error.message}</td></tr>`;
+            document.getElementById('table-body').innerHTML =
+                `<tr><td colspan="100" style="background:#b71c1c; color:white; text-align:center; padding:16px;">❌ Ошибка: ${error.message}</td></tr>`;
         }
     }
 
-    function renderTable(data) {
-        const slots = data.slots;
-        const audIds = data.auditoriumIds;
-        const slotRows = data.slotRows;
+    function renderTabs(days) {
+        const tabsEl = document.getElementById('day-tabs');
+        tabsEl.innerHTML = days.map((d, i) =>
+            `<button class="day-tab${i === currentDayIndex ? ' active' : ''}${d.isToday ? ' today' : ''}" data-index="${i}">${d.label}</button>`
+        ).join('');
+
+        tabsEl.querySelectorAll('.day-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentDayIndex = parseInt(btn.dataset.index);
+                updateTabStyles();
+                renderDay(currentData, currentDayIndex);
+            });
+        });
+    }
+
+    function updateTabStyles() {
+        document.querySelectorAll('.day-tab').forEach((btn, i) => {
+            btn.classList.toggle('active', i === currentDayIndex);
+        });
+    }
+
+    function renderDay(data, dayIndex) {
+        const slots   = data.slots;
+        const audIds  = data.auditoriumIds;
+        const day     = data.days[dayIndex];
+        const slotRows = day.slotRows;
 
         let thead = '<tr><th>Время</th>';
-        for (let id of audIds) {
-            thead += `<th>${id}</th>`;
-        }
+        for (const id of audIds) thead += `<th>${id}</th>`;
         thead += '</tr>';
         document.getElementById('table-header').innerHTML = thead;
 
@@ -181,15 +199,14 @@
             const slot = slots[i];
             const timeLabel = `${slot.start}–${slot.end}`;
             tbody += `<tr><td style="background:#0f1720; font-weight:600;">${timeLabel}</td>`;
+
             const row = slotRows[i];
             for (let j = 0; j < audIds.length; j++) {
                 const cell = row[j];
-                const status = cell.status;
-                const tooltip = cell.tooltip || '';
-                let statusClass = '';
-                if (status === 'free') statusClass = 'free';
-                else if (status === 'schedule') statusClass = 'schedule';
-                else if (status === 'booking') statusClass = 'booking';
+                const tooltip = (cell.tooltip || '').replace(/"/g, '&quot;');
+                const statusClass =
+                    cell.status === 'free'     ? 'free' :
+                    cell.status === 'schedule' ? 'schedule' : 'booking';
                 tbody += `<td class="${statusClass} tooltip" data-tip="${tooltip}"></td>`;
             }
             tbody += '</tr>';
